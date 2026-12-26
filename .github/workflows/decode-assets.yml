@@ -1,0 +1,25 @@
+name: Decode Marketing Assets
+on:
+  push:
+    paths: ['incoming/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p public
+          shopt -s nullglob
+          for f in incoming/*.b64; do
+            base=$(basename "$f" .b64)
+            base64 -d "$f" > "public/$base"
+            rm -f "$f"
+          done
+          git config user.name "Centre Stage Asset Bot"
+          git config user.email "bot@smeventures.co"
+          git add -A
+          git diff --cached --quiet || git commit -m "Decode binary marketing images"
+          git push
